@@ -13,8 +13,10 @@
   const nav = document.querySelector('.nav');
   const links = [...document.querySelectorAll('.nav__links a')];
   const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const linksShown = window.matchMedia('(min-width: 981px)');
   function onScroll() {
     if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 40);
+    if (!linksShown.matches) return;             // en móvil no hay enlaces que marcar
     let cur = null;
     sections.forEach((s) => { if (s.getBoundingClientRect().top < window.innerHeight * 0.45) cur = s; });
     links.forEach((a) => a.classList.toggle('is-current', cur && a.getAttribute('href') === `#${cur.id}`));

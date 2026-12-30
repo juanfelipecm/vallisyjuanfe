@@ -158,6 +158,7 @@
 .drawer[aria-hidden="false"] .drawer__body > :nth-child(4) { transition-delay: .65s }
 .drawer[aria-hidden="false"] .drawer__body > :nth-child(n+5) { transition-delay: .75s }
 body.drawer-open { overflow: hidden; }
+@media (max-width: 899px), (pointer: coarse) { .drawer-backdrop { backdrop-filter: none; } }
 
 /* galería de inspiración dentro del drawer */
 .inspo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
@@ -184,7 +185,7 @@ body.drawer-open { overflow: hidden; }
   transition-delay: calc(var(--i, 0) * 120ms);
   will-change: opacity, transform;
 }
-.reveal.is-visible { opacity: 1; transform: none; }
+.reveal.is-visible { opacity: 1; transform: none; will-change: auto; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
 /* --- Swatch (para la página del design system) -------------- */
