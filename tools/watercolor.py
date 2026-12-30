@@ -143,13 +143,13 @@ def sprite_canopy(name, size, seed, with_palm=False, extra=0):
     for _ in range(extra):   # copas satélite para clusters
         ang = rng.random() * math.tau; dist = size * .22
         paint_canopy(p, size * .5 + math.cos(ang) * dist, size * .5 + math.sin(ang) * dist, size * (.18 + .08 * rng.random()), rng, rng.random() < .4)
-    p.save(os.path.join(OUT, f'{name}.webp'))
+    p.save(os.path.join(OUT, f'{name}.png'))
 
 def sprite_palm(name, size, seed):
     rng = np.random.default_rng(seed)
     p = Paper(size, size)
     paint_palm(p, size * .5, size * .5, size * .42, rng)
-    p.save(os.path.join(OUT, f'{name}.webp'))
+    p.save(os.path.join(OUT, f'{name}.png'))
 
 def jungle(name, w, h, seed, n_canopies=26, n_palms=9, hole=None):
     """Selva cenital: muchas copas que se solapan, palmas encima, huecos de papel."""
@@ -174,7 +174,7 @@ def jungle(name, w, h, seed, n_canopies=26, n_palms=9, hole=None):
     fx = np.minimum(xx, w - 1 - xx) / (w * .18); fy = np.minimum(yy, h - 1 - yy) / (h * .18)
     fade = np.clip(np.minimum(fx, fy), 0, 1); fade = fade * fade * (3 - 2 * fade)
     p.a *= fade
-    p.save(os.path.join(OUT, f'{name}.webp'))
+    p.save(os.path.join(OUT, f'{name}.png'))
 
 if __name__ == '__main__':
     print('Pintando acuarelas en', os.path.relpath(OUT))

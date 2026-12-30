@@ -71,7 +71,8 @@
   padding: var(--s-9) var(--gutter) var(--s-8);
   position: relative; overflow: hidden;
 }
-.hero__wash { position: absolute; z-index: 0; pointer-events: none; mix-blend-mode: multiply; }
+.hero > picture { display: contents; }
+.hero__wash { position: absolute; z-index: 0; height: auto; pointer-events: none; mix-blend-mode: multiply; }
 .hero__wash--a { width: min(62vw, 860px); right: -14vw; top: -10vh; transform: rotate(6deg); opacity: .85; }
 .hero__wash--b { width: min(52vw, 700px); left: -14vw; bottom: -14vh; transform: rotate(-9deg); opacity: .75; }
 .hero__card {
