@@ -10,8 +10,9 @@
      un filtro de acuarela: ondulación del contorno, temblor fino
      del borde y floraciones. Cada tramo comparte el mismo sistema
      de coordenadas, así el ruido es continuo entre tramos.
-   - Aparece revelando la altura del contenedor con un frente
-     difuminado hacia la arena. Nada se anima dentro del agua.
+   - En celulares y tabletas se usa una versión ligera sin filtros.
+   - Aparece al bajar un velo de arena difuminado (sólo transform).
+     Nada se anima dentro del agua.
    ============================================================ */
 (function () {
   const stage = document.querySelector('.stage');
@@ -43,7 +44,11 @@
     { at: .97, side:  1, dist: 230, w: 420, src: 'copa-04', speed: .05, rot: -20 },
   ];
 
-  let L = 0, items = [], docH = 0, current = 0, target = 0, raf = null, W = 0, H = 0;
+  const coarse = window.matchMedia('(pointer: coarse)');
+  const front = document.createElement('div');
+  front.className = 'river-front';
+  let lite = false, bloomIO = null, stageTop = 0;
+  let L = 0, items = [], current = 0, target = 0, raf = null, W = 0, H = 0;
   const clamp = (v) => Math.min(1, Math.max(0, v));
 
   /* --- Puntos de paso a partir de las secciones ----------------------- */
@@ -131,15 +136,101 @@
     return f;
   }
 
+  /* --- Río ligero (celulares y tabletas) -------------------------------
+     Los filtros SVG de acuarela se calculan píxel a píxel en la CPU y en un
+     celular traban el scroll. Aquí la misma ondulación se calcula una sola
+     vez sobre el contorno y se pinta como formas planas. */
+  function hash(x, y, s) {
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 2147483648 - 1;      // -1..1
+  }
+  function noise(x, y, s) {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), e = hash(x0 + 1, y0 + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v;
+  }
+
+  // misma curva que smoothPath, muestreada con su normal
+  function sampleCurve(p, step) {
+    const out = [], t = 1.1;
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      const bx = [p1.x, p1.x + (p2.x - p0.x) / 6 * t, p2.x - (p3.x - p1.x) / 6 * t, p2.x];
+      const by = [p1.y, p1.y + (p2.y - p0.y) / 6 * t, p2.y - (p3.y - p1.y) / 6 * t, p2.y];
+      const n = Math.max(2, Math.ceil(Math.hypot(p2.x - p1.x, p2.y - p1.y) / step));
+      for (let j = i ? 1 : 0; j <= n; j++) {
+        const s = j / n, r = 1 - s;
+        const at = (b) => r * r * r * b[0] + 3 * r * r * s * b[1] + 3 * r * s * s * b[2] + s * s * s * b[3];
+        const dv = (b) => r * r * (b[1] - b[0]) + 2 * r * s * (b[2] - b[1]) + s * s * (b[3] - b[2]);
+        const dx = dv(bx), dy = dv(by), m = Math.hypot(dx, dy) || 1;
+        out.push({ x: at(bx), y: at(by), nx: -dy / m, ny: dx / m });
+      }
+    }
+    return out;
+  }
+
+  const LAYERS = [ // clase, color, ancho, dx, dy, ondulación, temblor, floración mínima, semilla
+    ['river__bank',        '#EFE3BA', 84,   0,  0, 5,   1.6, .6, 41],
+    ['river__bank-deep',   '#E6D5A2', 46,   7,  4, 5,   1.6, .5, 42],
+    ['river__water-rim',   '#A9CBD3', 24,   2,  1, 3,   1.2, .6, 44],
+    ['river__water',       '#C9E2E6', 17,   0,  0, 2.5, 1.1, .7, 44],
+    ['river__water-light', '#E2F0F2', 7,   -4,  2, 1.5, .8,  .4, 45],
+    ['river__pigment',     '#8FB8C4', 3.5,  8, -1, .8,  .6,  .3, 46],
+  ];
+
+  function paintRiverLite(pts) {
+    reveal.innerHTML = '';
+    const k = W < 900 ? 0.62 : 1;
+    const line = sampleCurve(pts, 5);
+    const edges = LAYERS.map(([, , w, dx, dy, mid, fine, , seed]) => line.map((q) => {
+      const ox = q.x + (dx + 13 * noise(q.x * .003, q.y * .005, 3)) * k, oy = q.y + dy * k;
+      const edge = (side) => {
+        const r = side * (w / 2 + mid * noise(q.y * .022, side * 7, seed) + fine * noise(q.y * .16, side * 7, seed + 9)) * k;
+        return `${(ox + q.nx * r).toFixed(1)} ${(oy + q.ny * r).toFixed(1)}`;
+      };
+      return { y: q.y, a: edge(1), b: edge(-1) };
+    }));
+    const CHUNK = 900, M = 60;
+    for (let top = 0, i = 0; top < H; top += CHUNK, i++) {
+      const h = Math.min(CHUNK, H - top);
+      const svg = el('svg', { class: 'river', viewBox: `0 ${top} ${W} ${h}`, width: W, height: h, 'aria-hidden': 'true' });
+      svg.style.top = `${top}px`;
+      const defs = el('defs', {});
+      svg.appendChild(defs);
+      LAYERS.forEach(([cls, color, , , , , , bloom, seed], j) => {
+        const part = edges[j].filter((e) => e.y > top - M && e.y < top + h + M);
+        if (part.length < 2) return;
+        // floraciones: el pigmento se aclara y se carga a lo largo del cauce
+        const g = el('linearGradient', { id: `rl-${i}-${j}`, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: top, y2: top + h });
+        for (let y = 0; y <= 20; y++) {
+          const a = bloom + (1 - bloom) * Math.min(1, .75 + .75 * noise((top + h * y / 20) * .011, 0, seed + 20));
+          g.appendChild(el('stop', { offset: y / 20, 'stop-color': color, 'stop-opacity': a.toFixed(2) }));
+        }
+        defs.appendChild(g);
+        const d = `M${part.map((e) => e.a).join('L')}L${part.map((e) => e.b).reverse().join('L')}Z`;
+        const path = el('path', { d, class: cls });
+        path.style.fill = `url(#rl-${i}-${j})`;
+        svg.appendChild(path);
+      });
+      reveal.appendChild(svg);
+    }
+  }
+
   function build() {
     W = stage.clientWidth; H = stage.offsetHeight;
+    stageTop = stage.getBoundingClientRect().top + window.scrollY;
+    lite = W < 900 || coarse.matches;
+    stage.classList.toggle('is-lite', lite);
     master.setAttribute('viewBox', `0 0 ${W} ${H}`);
     master.setAttribute('width', W); master.setAttribute('height', H);
-    const d = smoothPath(waypoints());
+    const pts = waypoints();
+    const d = smoothPath(pts);
     masterPath.setAttribute('d', d);
     L = masterPath.getTotalLength();
-    paintRiver(d);
-    docH = document.documentElement.scrollHeight - window.innerHeight;
+    if (lite) paintRiverLite(pts); else paintRiver(d);
+    reveal.appendChild(front);
     placeFlora();
   }
 
@@ -149,7 +240,7 @@
       FLORA.forEach((f) => {
         const div = document.createElement('div');
         div.className = 'flora__item';
-        div.innerHTML = `<img src="assets/img/wc/${f.src}.png" alt="" loading="lazy" decoding="async">`;
+        div.innerHTML = `<img src="assets/img/wc/${f.src}.webp" alt="" loading="lazy" decoding="async">`;
         floraRoot.appendChild(div);
         items.push({ ...f, el: div });
       });
@@ -175,12 +266,19 @@
       it.el.style.left = `${it.x}px`;
       it.el.style.top = `${it.y}px`;
       it.el.style.setProperty('--rot', `${it.rot}deg`);
+      it.el.style.setProperty('--dim', it.dim || 1);
+      if (lite) { it.el.style.opacity = ''; it.el.style.transform = ''; }
     });
+    // ligera: cada pieza florece con una transición CSS, sin trabajo por cuadro
+    if (bloomIO) { bloomIO.disconnect(); bloomIO = null; }
+    if (lite) {
+      bloomIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-bloomed', e.isIntersecting)), { rootMargin: '-6% 0px' });
+      items.forEach((it) => bloomIO.observe(it.el));
+    }
   }
 
   /* --- Scroll: el río aparece, la flora florece ----------------------- */
   function onScroll() {
-    const stageTop = stage.getBoundingClientRect().top + window.scrollY;
     target = window.scrollY + window.innerHeight * 0.9 - stageTop;
     if (!raf) raf = requestAnimationFrame(tick);
   }
@@ -189,11 +287,12 @@
     raf = null;
     const k = reduceMotion ? 1 : 0.08;
     current += (target - current) * k;
-    reveal.style.height = `${Math.max(0, Math.min(H, current))}px`;
+    // en saltos largos el velo no puede quedar más de una pantalla atrás
+    current = Math.max(current, target - window.innerHeight);
+    front.style.transform = `translate3d(0, ${(Math.min(H, current) - 320).toFixed(1)}px, 0)`;
 
     const sy = window.scrollY, vh = window.innerHeight;
-    const stageTop = stage.getBoundingClientRect().top + sy;
-    items.forEach((it) => {
+    if (!lite) items.forEach((it) => {
       const absY = stageTop + it.y + it.w / 2;
       const rel = (absY - sy) / vh;
       let o = 0;
@@ -207,8 +306,16 @@
     if (Math.abs(target - current) > 0.5) raf = requestAnimationFrame(tick);
   }
 
+  // En el celular la barra del navegador dispara 'resize' al hacer scroll:
+  // sólo se redibuja si de verdad cambió el tamaño del contenido.
   let rt;
-  function rebuild() { clearTimeout(rt); rt = setTimeout(() => { build(); onScroll(); }, 150); }
+  function rebuild() {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (stage.clientWidth !== W || Math.abs(stage.offsetHeight - H) > 4) build();
+      onScroll();
+    }, 150);
+  }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', rebuild);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);

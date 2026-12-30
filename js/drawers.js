@@ -13,6 +13,8 @@
     if (open && open !== d) open.setAttribute('aria-hidden', 'true');
     else lastFocus = document.activeElement;
     open = d;
+    // fotos y mapa se descargan sólo cuando alguien abre el panel
+    d.querySelectorAll('[data-src]').forEach((m) => { m.src = m.dataset.src; m.removeAttribute('data-src'); });
     d.setAttribute('aria-hidden', 'false');
     backdrop && backdrop.classList.add('is-open');
     document.body.classList.add('drawer-open');

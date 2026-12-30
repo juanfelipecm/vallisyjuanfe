@@ -18,6 +18,9 @@
   transition: color var(--dur-fast), border-color var(--dur-fast);
 }
 .nav__links a:hover, .nav__links a.is-current { color: var(--accent-deep); border-color: var(--green-500); }
+@media (max-width: 899px), (pointer: coarse) {
+  .nav.is-scrolled { background: color-mix(in srgb, var(--sand-50) 96%, transparent); backdrop-filter: none; }
+}
 @media (max-width: 980px) { .nav__links { display: none; } }
 /* ?debug-river : atenúa el contenido para ver solo el río y la flora */
 .debug-river .section-wrap, .debug-river .nav { opacity: .12; }
@@ -27,13 +30,15 @@
 .river-master { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; }
 .river-master path { fill: none; }
 .river-reveal {
-  position: absolute; top: 0; left: 0; width: 100%; height: 0;
+  position: absolute; inset: 0;
   overflow: hidden; z-index: var(--z-river); pointer-events: none;
 }
-/* frente del río: se funde con la arena en vez de cortarse */
-.river-reveal::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 320px;
-  background: linear-gradient(to bottom, transparent, var(--bg) 85%);
+/* frente del río: un velo de arena que baja con el scroll y lo va descubriendo.
+   Sólo se mueve con transform, así no hay que repintar el río en cada cuadro. */
+.river-front {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(320px + 220vh); z-index: 1;
+  background: linear-gradient(to bottom, transparent, var(--bg) 272px);
+  will-change: transform;
 }
 .river { position: absolute; left: 0; width: 100%; overflow: hidden; will-change: transform; }
 .river path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -43,9 +48,18 @@
 .river__water       { stroke: #C9E2E6; opacity: .95; }
 .river__water-light { stroke: #E2F0F2; opacity: .6; }
 .river__pigment     { stroke: #8FB8C4; opacity: .5; }
+/* versión ligera (celulares y tabletas): contornos ya ondulados, sin filtros */
+.is-lite .river { will-change: auto; }
+.is-lite .river path { stroke: none; }
 
 .flora { position: absolute; inset: 0; z-index: var(--z-flora); pointer-events: none; overflow: hidden; }
 .flora__item { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; mix-blend-mode: multiply; }
+.is-lite .flora__item {
+  mix-blend-mode: normal; will-change: auto;
+  transform: rotate(var(--rot)) scale(.94);
+  transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft);
+}
+.is-lite .flora__item.is-bloomed { opacity: var(--dim, 1); transform: rotate(var(--rot)); }
 .flora__item img { width: 100%; height: auto; }
 
 .section-wrap { position: relative; z-index: var(--z-content); }
@@ -90,6 +104,7 @@
 .hero__cue svg { width: 12px; height: 20px; animation: cue 2.6s var(--ease-soft) infinite; }
 @keyframes cue { 0%, 100% { transform: translateY(0); opacity: .5 } 50% { transform: translateY(6px); opacity: 1 } }
 @media (max-width: 760px) {
+  .hero__wash { mix-blend-mode: normal; }
   .hero__wash--a { width: 120vw; right: -40vw; top: -10vh; }
   .hero__wash--b { width: 110vw; left: -45vw; bottom: -12vh; }
 }

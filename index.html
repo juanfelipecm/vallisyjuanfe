@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/tokens.css?v=2">
+  <link rel="stylesheet" href="css/base.css?v=2">
+  <link rel="stylesheet" href="css/components.css?v=2">
+  <link rel="stylesheet" href="css/site.css?v=2">
 </head>
 <body>
 
@@ -49,8 +49,8 @@
 
     <!-- ===================== HERO ===================== -->
     <header class="hero">
-      <img class="hero__wash hero__wash--a" src="assets/img/wc/selva-01.png" alt="">
-      <img class="hero__wash hero__wash--b" src="assets/img/wc/selva-02.png" alt="">
+      <img class="hero__wash hero__wash--a" src="assets/img/wc/selva-01.webp" alt="">
+      <img class="hero__wash hero__wash--b" src="assets/img/wc/selva-02.webp" alt="">
       <article class="hero__card reveal is-visible">
         <p class="hero__invite mono">los invitamos a celebrar nuestro matrimonio</p>
         <h1 class="display hero__names">
@@ -308,7 +308,7 @@
     <button class="drawer__close" data-drawer-close aria-label="Cerrar"><svg><use href="#i-close"/></svg></button>
   </div>
   <div class="drawer__body stack">
-    <iframe class="map-frame" title="Mapa de Palomino" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Palomino,+La+Guajira,+Colombia&z=13&output=embed"></iframe>
+    <iframe class="map-frame" title="Mapa de Palomino" referrerpolicy="no-referrer-when-downgrade" data-src="https://www.google.com/maps?q=Palomino,+La+Guajira,+Colombia&z=13&output=embed"></iframe>
     <dl class="facts">
       <dt>Encuentro</dt><dd>Bomba de gasolina La Sierrita, sobre la Troncal, en Palomino.</dd>
       <dt>Ceremonia</dt><dd>Hotel One Santuario, a 2 km de la principal, frente al río Palomino · <a class="link" href="https://maps.app.goo.gl/7ZkuoeTQYC2sWVmMA" target="_blank" rel="noopener">ver en Google Maps</a></dd>
@@ -327,13 +327,13 @@
     <p>Vestido largo y zapatos elegantes que sean aptos para caminar en terrenos inestables como arena y piedritas.</p>
     <p class="cluster"><span class="chip">Vestido largo</span><span class="chip">Telas livianas</span><span class="chip chip--sand">Suela plana o bloque</span></p>
     <div class="inspo">
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-01.jpg" alt="Vestido largo plisado verde lima, en la arena" loading="lazy"></div>
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-02.jpg" alt="Vestido largo plisado en verdes y dorados" loading="lazy"></div>
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-07.jpg" alt="Vestido largo verde salvia con flores bordadas y manga corta" loading="lazy"></div>
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-04.jpg" alt="Vestido largo fucsia con falda plisada, entre plátanos" loading="lazy"></div>
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-05.jpg" alt="Vestido largo estampado en rojos, de un hombro" loading="lazy"></div>
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-06.jpg" alt="Vestido largo naranja con volantes, en la selva" loading="lazy"></div>
-      <div class="inspo__item"><img src="assets/img/vestir/mujeres-08.jpg" alt="Vestido largo de hombros descubiertos con estampado de acuarela en verdes y fucsias" loading="lazy"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-01.jpg" alt="Vestido largo plisado verde lima, en la arena" decoding="async"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-02.jpg" alt="Vestido largo plisado en verdes y dorados" decoding="async"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-07.jpg" alt="Vestido largo verde salvia con flores bordadas y manga corta" decoding="async"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-04.jpg" alt="Vestido largo fucsia con falda plisada, entre plátanos" decoding="async"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-05.jpg" alt="Vestido largo estampado en rojos, de un hombro" decoding="async"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-06.jpg" alt="Vestido largo naranja con volantes, en la selva" decoding="async"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/mujeres-08.jpg" alt="Vestido largo de hombros descubiertos con estampado de acuarela en verdes y fucsias" decoding="async"></div>
     </div>
   </div>
 </aside>
@@ -348,13 +348,13 @@
     <p class="soft">Pantalón de lino o algodón y zapato cerrado cómodo.</p>
     <p class="cluster"><span class="chip">Guayabera blanca</span><span class="chip">Pantalón beige</span><span class="chip chip--sand">Lino</span></p>
     <div class="inspo">
-      <div class="inspo__item"><img src="assets/img/vestir/hombres-01.jpg" alt="Guayabera blanca de lino y pantalón beige, frente al mar" loading="lazy"></div>
+      <div class="inspo__item"><img data-src="assets/img/vestir/hombres-01.jpg" alt="Guayabera blanca de lino y pantalón beige, frente al mar" decoding="async"></div>
     </div>
   </div>
 </aside>
 
-<script src="js/river.js" defer></script>
-<script src="js/drawers.js" defer></script>
-<script src="js/main.js" defer></script>
+<script src="js/river.js?v=2" defer></script>
+<script src="js/drawers.js?v=2" defer></script>
+<script src="js/main.js?v=2" defer></script>
 </body>
 </html>
